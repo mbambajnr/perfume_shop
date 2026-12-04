@@ -2,7 +2,7 @@
 
 // console.log(greet())
 
-const products = require('./utils');
+const {products, totalPrices} = require('./utils');
 
 products.forEach(product => {
     if(product.stock > 0){
@@ -17,9 +17,9 @@ products.forEach(product => {
         console.log(`Perfume unavailable`);
         
 
-    
-        
-    
+
     
     
 });
+const total = totalPrices(products);
+console.log(`Total: GHS${total.toFixed(2)}`);

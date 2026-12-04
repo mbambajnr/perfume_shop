@@ -37,4 +37,13 @@ const products = [
     },
 ]
 
-module.exports = products;
+function totalPrices(products){
+    let total = 0;
+     for (const product of products){
+        total = total + product.price;
+     }
+
+     return total;
+}
+
+module.exports = {products, totalPrices};
