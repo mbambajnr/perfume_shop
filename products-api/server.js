@@ -1,22 +1,26 @@
 const express = require("express");
-const { getProducts } = require("./data/products");
+const logger = require("./middleware/logger");
+const errorHandler = require("./middleware/error-handler");
+const productsRouter = require("./routes/products");
 
 const app = express();
+
 app.use(express.json());
+app.use(logger);
 
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
 
-app.get("/products", async (req, res) => {
-    try {
-        const list = await getProducts();
-        res.json(list);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: "Could not load products" });
-    }
+app.use("/products", productsRouter);
+
+// Unknown routes
+app.use((req, res) => {
+    res.status(404).json({ error: "Route not found" });
 });
+
+// Must be registered last and take four arguments
+app.use(errorHandler);
 
 const PORT = 3000;
 
