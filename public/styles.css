@@ -1,0 +1,109 @@
+:root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --text: #2c2a28;
+    --muted: #7a736c;
+    --accent: #8a6d3b;
+    --in-stock: #2e7d32;
+    --out-of-stock: #b3261e;
+    --border: #e8e2d9;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 2rem 1rem 3rem;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.header {
+    max-width: 960px;
+    margin: 0 auto 2rem;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 0.04em;
+}
+
+.subtitle {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+}
+
+main {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.status {
+    text-align: center;
+    color: var(--muted);
+}
+
+.status.error {
+    color: var(--out-of-stock);
+}
+
+.product-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+}
+
+.product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.product-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+}
+
+.price {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.stock {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.stock.in-stock {
+    color: var(--in-stock);
+}
+
+.stock.out-of-stock {
+    color: var(--out-of-stock);
+}
+
+.not-found {
+    text-align: center;
+    padding-top: 4rem;
+}
+
+.not-found h1 {
+    font-size: 3rem;
+    color: var(--accent);
+}
+
+.not-found a {
+    color: var(--accent);
+}

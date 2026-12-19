@@ -1,3 +1,4 @@
+const path = require("path");
 const express = require("express");
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/error-handler");
@@ -8,6 +9,9 @@ const app = express();
 app.use(express.json());
 app.use(logger);
 
+// Serve static frontend files from the project root's public folder
+app.use(express.static(path.join(__dirname, "..", "public")));
+
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
@@ -16,7 +20,16 @@ app.use("/products", productsRouter);
 
 // Unknown routes
 app.use((req, res) => {
-    res.status(404).json({ error: "Route not found" });
+    const isApiRequest =
+        req.path.startsWith("/products") ||
+        req.path.startsWith("/health") ||
+        req.accepts(["json", "html"]) === "json";
+
+    if (isApiRequest) {
+        return res.status(404).json({ error: "Route not found" });
+    }
+
+    return res.status(404).sendFile(path.join(__dirname, "..", "public", "404.html"));
 });
 
 // Must be registered last and take four arguments
