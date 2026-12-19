@@ -1,39 +1,52 @@
 const { query } = require("../db");
 const { products } = require("../data/products");
 
-const PRODUCT_COLUMNS = `
-    product_id AS id,
-    name,
-    brand,
-    size_ml,
-    price::float8 AS price,
-    stock
+const PRODUCT_SELECT = `
+    SELECT
+        p.id,
+        p.name,
+        p.price::float8 AS price,
+        c.code AS currency,
+        cat.name AS category,
+        p.stock
+    FROM products p
+    JOIN currencies c ON c.currency_id = p.currency_id
+    JOIN categories cat ON cat.category_id = p.category_id
 `;
 
 // GET /products?minPrice=300
 async function listProducts(req, res, next) {
     try {
-        const { minPrice } = req.query;
+        const minPrice = req.query.minPrice;
 
-        // Validate before querying so bad input fails fast
-        if (minPrice !== undefined && (
-            typeof minPrice !== "string" ||
-            minPrice.trim() === "" ||
-            !Number.isFinite(Number(minPrice)) ||
-            Number(minPrice) < 0
-        )) {
-            return res.status(400).json({ error: "minPrice must be a non-negative number" });
+        // Check minPrice before running a query
+        if (minPrice !== undefined) {
+            if (typeof minPrice !== "string" || minPrice.trim() === "") {
+                return res.status(400).json({
+                    error: "minPrice must be a non-negative number"
+                });
+            }
+
+            const minPriceNumber = Number(minPrice);
+
+            if (!Number.isFinite(minPriceNumber) || minPriceNumber < 0) {
+                return res.status(400).json({
+                    error: "minPrice must be a non-negative number"
+                });
+            }
         }
 
-        const baseSql = `SELECT ${PRODUCT_COLUMNS} FROM products`;
+        let sql = PRODUCT_SELECT;
+        let values = [];
 
-        const result = minPrice === undefined
-            ? await query(`${baseSql} ORDER BY product_id`)
-            : await query(
-                `${baseSql} WHERE price >= $1 ORDER BY product_id`,
-                [Number(minPrice)]
-            );
+        if (minPrice !== undefined) {
+            sql = sql + " WHERE p.price >= $1";
+            values = [Number(minPrice)];
+        }
 
+        sql = sql + " ORDER BY p.id";
+
+        const result = await query(sql, values);
         return res.json(result.rows);
     } catch (err) {
         next(err);
@@ -49,10 +62,8 @@ async function getProduct(req, res, next) {
             return res.status(400).json({ error: "id must be a positive integer" });
         }
 
-        const result = await query(
-            `SELECT ${PRODUCT_COLUMNS} FROM products WHERE product_id = $1`,
-            [id]
-        );
+        const sql = PRODUCT_SELECT + " WHERE p.id = $1";
+        const result = await query(sql, [id]);
 
         if (result.rowCount === 0) {
             return res.status(404).json({ error: "Product not found" });

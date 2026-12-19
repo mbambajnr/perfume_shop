@@ -10,11 +10,17 @@ function renderProduct(product) {
 
     const details = document.createElement("p");
     details.className = "details";
-    details.textContent = `${product.brand} · ${product.size_ml} ml`;
+    details.textContent = product.category;
 
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent = `GHS ${Number(product.price).toFixed(2)}`;
+
+    const formatter = new Intl.NumberFormat("en-GH", {
+        style: "currency",
+        currency: product.currency,
+    });
+
+    price.textContent = formatter.format(Number(product.price));
 
     const stock = document.createElement("p");
     stock.className = product.stock > 0 ? "stock in-stock" : "stock out-of-stock";
