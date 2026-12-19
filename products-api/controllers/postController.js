@@ -1,41 +1,67 @@
-const { products, getProducts } = require("../data/products");
+const { query } = require("../db");
+const { products } = require("../data/products");
+
+const PRODUCT_COLUMNS = `
+    product_id AS id,
+    name,
+    brand,
+    size_ml,
+    price::float8 AS price,
+    stock
+`;
 
 // GET /products?minPrice=300
 async function listProducts(req, res, next) {
     try {
         const { minPrice } = req.query;
 
-        // Validate before awaiting so bad input fails fast
+        // Validate before querying so bad input fails fast
         if (minPrice !== undefined && (
             typeof minPrice !== "string" ||
             minPrice.trim() === "" ||
-            !Number.isFinite(Number(minPrice))
+            !Number.isFinite(Number(minPrice)) ||
+            Number(minPrice) < 0
         )) {
-            return res.status(400).json({ error: "minPrice must be a number" });
+            return res.status(400).json({ error: "minPrice must be a non-negative number" });
         }
 
-        const list = await getProducts();
+        const baseSql = `SELECT ${PRODUCT_COLUMNS} FROM products`;
 
-        if (minPrice === undefined) {
-            return res.json(list);
-        }
+        const result = minPrice === undefined
+            ? await query(`${baseSql} ORDER BY product_id`)
+            : await query(
+                `${baseSql} WHERE price >= $1 ORDER BY product_id`,
+                [Number(minPrice)]
+            );
 
-        return res.json(list.filter((product) => product.price >= Number(minPrice)));
+        return res.json(result.rows);
     } catch (err) {
         next(err);
     }
 }
 
 // GET /products/:id
-function getProduct(req, res) {
-    const id = Number(req.params.id);
-    const product = products.find((item) => item.id === id);
+async function getProduct(req, res, next) {
+    try {
+        const id = Number(req.params.id);
 
-    if (!product) {
-        return res.status(404).json({ error: "Product not found" });
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).json({ error: "id must be a positive integer" });
+        }
+
+        const result = await query(
+            `SELECT ${PRODUCT_COLUMNS} FROM products WHERE product_id = $1`,
+            [id]
+        );
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: "Product not found" });
+        }
+
+        return res.json(result.rows[0]);
+    } catch (err) {
+        next(err);
     }
-
-    return res.json(product);
 }
 
 // POST /products

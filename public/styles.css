@@ -74,6 +74,12 @@ main {
     font-size: 1.15rem;
 }
 
+.details {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
 .price {
     margin: 0 0 0.75rem;
     font-size: 1.05rem;

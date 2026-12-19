@@ -8,6 +8,10 @@ function renderProduct(product) {
     const name = document.createElement("h2");
     name.textContent = product.name;
 
+    const details = document.createElement("p");
+    details.className = "details";
+    details.textContent = `${product.brand} · ${product.size_ml} ml`;
+
     const price = document.createElement("p");
     price.className = "price";
     price.textContent = `GHS ${Number(product.price).toFixed(2)}`;
@@ -18,7 +22,7 @@ function renderProduct(product) {
         ? `${product.stock} in stock`
         : "Out of stock";
 
-    item.append(name, price, stock);
+    item.append(name, details, price, stock);
     return item;
 }
 
