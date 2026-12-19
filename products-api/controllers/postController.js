@@ -72,11 +72,20 @@ function createProduct(req, res) {
         return res.status(400).json({ error: "name is required" });
     }
 
-    if (!Number.isFinite(price)) {
+    // Form posts arrive as strings, so coerce before validating
+    const priceValue = typeof price === "string" && price.trim() !== ""
+        ? Number(price)
+        : price;
+
+    if (!Number.isFinite(priceValue)) {
         return res.status(400).json({ error: "price must be a number" });
     }
 
-    if (stock !== undefined && (!Number.isInteger(stock) || stock < 0)) {
+    const stockValue = typeof stock === "string" && stock.trim() !== ""
+        ? Number(stock)
+        : (stock ?? 0);
+
+    if (!Number.isInteger(stockValue) || stockValue < 0) {
         return res.status(400).json({ error: "stock must be a non-negative integer" });
     }
 
@@ -84,8 +93,8 @@ function createProduct(req, res) {
     const product = {
         id,
         name: name.trim(),
-        price,
-        stock: stock ?? 0,
+        price: priceValue,
+        stock: stockValue,
     };
 
     products.push(product);
@@ -103,11 +112,15 @@ function updateProduct(req, res) {
 
     const { price } = req.body ?? {};
 
-    if (!Number.isFinite(price)) {
+    const priceValue = typeof price === "string" && price.trim() !== ""
+        ? Number(price)
+        : price;
+
+    if (!Number.isFinite(priceValue)) {
         return res.status(400).json({ error: "price must be a number" });
     }
 
-    product.price = price;
+    product.price = priceValue;
     return res.json(product);
 }
 

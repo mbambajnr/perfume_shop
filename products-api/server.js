@@ -8,6 +8,7 @@ const { pool } = require("./db");
 const app = express();
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 app.use(logger);
 
 // Serve static frontend files from the project root's public folder
