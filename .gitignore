@@ -1,3 +1,7 @@
 node_modules
 .env
-database
+.env.*
+!.env.example
+database.sql
+.DS_Store
+*.log

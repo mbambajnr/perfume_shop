@@ -1,7 +1,7 @@
 -- Perfume Shop database setup
 -- Run this on a fresh database:
 --   createdb perfume_shop
---   psql -d perfume_shop -f 00_setup.sql
+--   psql -d perfume_shop -f database/00_setup.sql
 
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS categories CASCADE;
