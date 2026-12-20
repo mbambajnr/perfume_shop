@@ -3,6 +3,7 @@ const express = require("express");
 const logger = require("./middleware/logger");
 const errorHandler = require("./middleware/error-handler");
 const productsRouter = require("./routes/products");
+const categoriesRouter = require("./routes/categories");
 const { pool } = require("./db");
 
 const app = express();
@@ -19,11 +20,13 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/products", productsRouter);
+app.use("/categories", categoriesRouter);
 
 // Unknown routes
 app.use((req, res) => {
     const isApiRequest =
         req.path.startsWith("/products") ||
+        req.path.startsWith("/categories") ||
         req.path.startsWith("/health") ||
         req.accepts(["json", "html"]) === "json";
 

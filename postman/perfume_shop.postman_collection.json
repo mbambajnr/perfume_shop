@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "Perfume Shop API",
+    "description": "Collection for the Perfume Shop API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List products",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "List products with minPrice",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products?minPrice=1000"
+      }
+    },
+    {
+      "name": "Get product by id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/products/1"
+      }
+    },
+    {
+      "name": "Create product",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Sauvage\",\n  \"price\": 1800,\n  \"currency_id\": 1,\n  \"category_id\": 1,\n  \"stock\": 50\n}"
+        },
+        "url": "{{baseUrl}}/products"
+      }
+    },
+    {
+      "name": "Update product price",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 1900\n}"
+        },
+        "url": "{{baseUrl}}/products/1"
+      }
+    },
+    {
+      "name": "Delete product",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/products/15"
+      }
+    },
+    {
+      "name": "List products by category",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/categories/1/products"
+      }
+    }
+  ]
+}
