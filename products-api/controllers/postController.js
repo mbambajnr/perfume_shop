@@ -1,5 +1,4 @@
 const { query } = require("../db");
-const { products } = require("../data/products");
 
 const PRODUCT_SELECT = `
     SELECT
@@ -75,77 +74,163 @@ async function getProduct(req, res, next) {
     }
 }
 
+// Form posts send numbers as strings, so convert them before checking
+function toNumber(value) {
+    if (typeof value === "string" && value.trim() !== "") {
+        return Number(value);
+    }
+
+    return value;
+}
+
 // POST /products
-function createProduct(req, res) {
-    const { name, price, stock } = req.body ?? {};
+async function createProduct(req, res, next) {
+    const body = req.body ?? {};
+    const name = body.name;
+    const price = toNumber(body.price);
+    const stock = body.stock === undefined ? 0 : toNumber(body.stock);
+    const currencyId = toNumber(body.currency_id);
+    const categoryId = toNumber(body.category_id);
 
     if (typeof name !== "string" || name.trim() === "") {
         return res.status(400).json({ error: "name is required" });
     }
 
-    // Form posts arrive as strings, so coerce before validating
-    const priceValue = typeof price === "string" && price.trim() !== ""
-        ? Number(price)
-        : price;
-
-    if (!Number.isFinite(priceValue)) {
-        return res.status(400).json({ error: "price must be a number" });
+    if (!Number.isFinite(price) || price <= 0) {
+        return res.status(400).json({
+            error: "price must be a number greater than 0"
+        });
     }
 
-    const stockValue = typeof stock === "string" && stock.trim() !== ""
-        ? Number(stock)
-        : (stock ?? 0);
-
-    if (!Number.isInteger(stockValue) || stockValue < 0) {
-        return res.status(400).json({ error: "stock must be a non-negative integer" });
+    if (!Number.isInteger(stock) || stock < 0) {
+        return res.status(400).json({
+            error: "stock must be a non-negative integer"
+        });
     }
 
-    const id = products.reduce((max, product) => Math.max(max, product.id), 0) + 1;
-    const product = {
-        id,
-        name: name.trim(),
-        price: priceValue,
-        stock: stockValue,
-    };
+    if (!Number.isInteger(currencyId) || currencyId <= 0) {
+        return res.status(400).json({
+            error: "currency_id must be a positive integer"
+        });
+    }
 
-    products.push(product);
-    return res.status(201).json(product);
+    if (!Number.isInteger(categoryId) || categoryId <= 0) {
+        return res.status(400).json({
+            error: "category_id must be a positive integer"
+        });
+    }
+
+    try {
+        const sql = `
+            INSERT INTO products (name, price, currency_id, category_id, stock)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
+        `;
+
+        const values = [
+            name.trim(),
+            price,
+            currencyId,
+            categoryId,
+            stock
+        ];
+
+        const result = await query(sql, values);
+        return res.status(201).json(result.rows[0]);
+    } catch (err) {
+        // 23503 = foreign key error (currency or category does not exist)
+        if (err.code === "23503") {
+            if (err.constraint === "products_currency_id_fkey") {
+                return res.status(400).json({
+                    error: "currency_id does not exist"
+                });
+            }
+
+            if (err.constraint === "products_category_id_fkey") {
+                return res.status(400).json({
+                    error: "category_id does not exist"
+                });
+            }
+
+            return res.status(400).json({
+                error: "category_id or currency_id does not exist"
+            });
+        }
+
+        // 23514 = check constraint error (price or stock is invalid)
+        if (err.code === "23514") {
+            return res.status(400).json({
+                error: "price must be greater than 0 and stock must be 0 or more"
+            });
+        }
+
+        next(err);
+    }
 }
 
 // PATCH /products/:id
-function updateProduct(req, res) {
+async function updateProduct(req, res, next) {
     const id = Number(req.params.id);
-    const product = products.find((item) => item.id === id);
 
-    if (!product) {
-        return res.status(404).json({ error: "Product not found" });
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: "id must be a positive integer" });
     }
 
-    const { price } = req.body ?? {};
+    const body = req.body ?? {};
+    const price = toNumber(body.price);
 
-    const priceValue = typeof price === "string" && price.trim() !== ""
-        ? Number(price)
-        : price;
-
-    if (!Number.isFinite(priceValue)) {
-        return res.status(400).json({ error: "price must be a number" });
+    if (!Number.isFinite(price) || price <= 0) {
+        return res.status(400).json({
+            error: "price must be a number greater than 0"
+        });
     }
 
-    product.price = priceValue;
-    return res.json(product);
+    try {
+        const sql = `
+            UPDATE products
+            SET price = $1
+            WHERE id = $2
+            RETURNING *
+        `;
+
+        const result = await query(sql, [price, id]);
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: "Product not found" });
+        }
+
+        return res.json(result.rows[0]);
+    } catch (err) {
+        if (err.code === "23514") {
+            return res.status(400).json({
+                error: "price must be greater than 0"
+            });
+        }
+
+        next(err);
+    }
 }
 
 // DELETE /products/:id
-function deleteProduct(req, res) {
+async function deleteProduct(req, res, next) {
     const id = Number(req.params.id);
-    const index = products.findIndex((item) => item.id === id);
 
-    if (index === -1) {
-        return res.status(404).json({ error: "Product not found" });
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: "id must be a positive integer" });
     }
 
-    const [removed] = products.splice(index, 1);
-    return res.json(removed);
+    try {
+        const sql = "DELETE FROM products WHERE id = $1 RETURNING *";
+        const result = await query(sql, [id]);
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: "Product not found" });
+        }
+
+        return res.json(result.rows[0]);
+    } catch (err) {
+        next(err);
+    }
 }
 
 module.exports = {
