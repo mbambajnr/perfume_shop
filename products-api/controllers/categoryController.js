@@ -1,11 +1,12 @@
 const { query } = require("../db");
+const { parsePositiveInt } = require("../validation");
 
 // GET /categories/:id/products
 async function listCategoryProducts(req, res, next) {
     try {
-        const id = Number(req.params.id);
+        const id = parsePositiveInt(req.params.id);
 
-        if (!Number.isInteger(id) || id <= 0) {
+        if (id === null) {
             return res.status(400).json({ error: "id must be a positive integer" });
         }
 

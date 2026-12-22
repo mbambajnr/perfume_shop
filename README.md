@@ -45,7 +45,7 @@ for display.
 5. Start the API:
 
    ```sh
-   npm run api
+   npm start
    ```
 
 The API runs at `http://localhost:3000`. Open that URL in a browser to see the
@@ -109,7 +109,10 @@ product list.
 
 - `currency_id` and `category_id` are required.
 - `stock` is optional and defaults to `0`.
-- Invalid input returns `400`.
+- `name` must be 150 characters or less.
+- `price` must be between `0.01` and `99999999.99`.
+- `stock`, `currency_id`, and `category_id` must be positive integers (`stock` may be `0`) within the Postgres `INTEGER` range.
+- Invalid input, including malformed JSON, returns `400`.
 - An unknown `currency_id` or `category_id` returns `400` with a message saying which one does not exist.
 
 ### Update a product price
@@ -122,13 +125,36 @@ product list.
 }
 ```
 
-Returns `404` if the product does not exist.
+Returns the updated product in the same shape as `GET /products/:id`, or `404`
+if the product does not exist.
 
 ### Delete a product
 
 `DELETE /products/:id`
 
-Returns the deleted product, or `404` if the product does not exist.
+Returns the deleted product in the same shape as `GET /products/:id`, or `404`
+if the product does not exist.
+
+### Response shape for writes
+
+`POST`, `PATCH`, and `DELETE` return the same joined product shape as `GET`:
+
+```json
+{
+  "id": 1,
+  "name": "Sauvage",
+  "price": 1800,
+  "currency": "GHS",
+  "category": "Men",
+  "stock": 50
+}
+```
+
+### Errors
+
+Errors are returned as JSON: `{ "error": "..." }`. Malformed JSON and invalid
+input return `400`, missing products or categories return `404`, and unexpected
+server errors return `500`.
 
 ## Example requests
 
@@ -153,16 +179,17 @@ database/00_setup.sql              Database tables and seed data
 postman/perfume_shop.postman_collection.json  Postman collection
 products-api/
   controllers/
-    postController.js              Product request handlers
-    categoryController.js          Category request handlers
+    productController.js         Product request handlers
+    categoryController.js        Category request handlers
   middleware/
-    logger.js                      Request logger
-    error-handler.js               Error handler
+    logger.js                    Request logger
+    error-handler.js             Error handler
   routes/
-    products.js                    Product routes
-    categories.js                  Category routes
-  db.js                            Postgres connection pool
-  server.js                        Express app
+    products.js                  Product routes
+    categories.js                Category routes
+  db.js                          Postgres connection pool
+  server.js                      Express app (entry point)
+  validation.js                  Input validation helpers
 public/
   index.html                       Frontend page
   main.js                          Fetches and displays products

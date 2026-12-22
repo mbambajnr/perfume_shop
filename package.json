@@ -1,14 +1,12 @@
 {
   "name": "perfume_shop",
   "version": "1.0.0",
-  "private": "true",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "description": "REST API and product page for a perfume shop, built with Express and PostgreSQL.",
+  "main": "products-api/server.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js",
-    "api": "node products-api/server.js",
-    "api:dev": "nodemon products-api/server.js"
+    "start": "node products-api/server.js",
+    "dev": "nodemon products-api/server.js"
   },
   "keywords": [],
   "author": "",
